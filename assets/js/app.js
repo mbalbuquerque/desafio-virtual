@@ -1042,223 +1042,312 @@ function renderProgress(
 }
 
 
+
 /* =====================================================
-   12. RANKING
+   12. RANKING POR MODALIDADE
 ===================================================== */
 
-async function loadRanking() {
+let currentRankingCategory = "geral";
+
+let rankingRequestId = 0;
+
+const rankingCategories = {
+    geral: "Classificação geral",
+    "100km": "100 KM — Iniciante",
+    "200km": "200 KM — Intermediário",
+    "300km": "300 KM — Avançado",
+    "400km": "400 KM — Elite"
+};
+
+/* =====================================================
+   CARREGAR RANKING
+===================================================== */
+
+async function loadRanking(
+    category = currentRankingCategory
+) {
 
     const container =
-        document.getElementById(
-            "rankingGrid"
-        );
+        document.getElementById("rankingGrid");
 
+    const rankingInfo =
+        document.getElementById("rankingInfo");
 
-    if (!container) {
-        return;
+    if (!container) return;
+
+    /* Validar modalidade */
+
+    if (
+        !Object.prototype.hasOwnProperty.call(
+            rankingCategories,
+            category
+        )
+    ) {
+        category = "geral";
     }
 
+    currentRankingCategory = category;
+
+    /*
+     * Evita que uma consulta anterior
+     * sobrescreva o filtro mais recente.
+     */
+
+    const requestId = ++rankingRequestId;
+
+    /* Atualizar botões */
+
+    document
+        .querySelectorAll(".ranking-filter")
+        .forEach(button => {
+
+            const active =
+                button.dataset.category === category;
+
+            button.classList.toggle(
+                "active",
+                active
+            );
+
+            button.setAttribute(
+                "aria-pressed",
+                String(active)
+            );
+
+        });
+
+    /* Atualizar título */
+
+    if (rankingInfo) {
+
+        rankingInfo.textContent =
+            `TOP 10 — ${rankingCategories[category]}`;
+
+    }
 
     container.innerHTML = `
-
         <div class="empty-message">
-
             Carregando ranking...
-
         </div>
-
     `;
 
+    container.setAttribute("aria-busy", "true");
 
     try {
 
-        const {
-            data,
-            error
-        } = await db
+        /* Consulta pública existente */
 
+        let query = db
             .from("ranking_publico")
-
             .select(
                 "nome,equipe,modalidade,km_percorrido"
-            )
+            );
 
-            .order(
-                "km_percorrido",
-                {
-                    ascending: false
-                }
-            )
+        /* Filtrar modalidade antes do TOP 10 */
 
-            .limit(10);
+        if (category !== "geral") {
 
+            query = query.eq(
+                "modalidade",
+                category
+            );
 
-        if (error) {
-            throw error;
         }
 
+        const { data, error } = await query
+            .order("km_percorrido", {
+                ascending: false,
+                nullsFirst: false
+            })
+            .order("nome", {
+                ascending: true
+            })
+            .limit(10);
 
-        if (
-            !data ||
-            data.length === 0
-        ) {
+        /* Ignorar respostas antigas */
+
+        if (requestId !== rankingRequestId) {
+            return;
+        }
+
+        if (error) throw error;
+
+        const participants = data || [];
+
+        /* Categoria sem participantes */
+
+        if (participants.length === 0) {
 
             container.innerHTML = `
-
                 <div class="empty-message">
-
-                    O ranking ainda não possui
-                    participantes.
-
+                    Nenhum participante encontrado
+                    nesta categoria.
                 </div>
-
             `;
 
             return;
-
         }
 
+        /* Renderizar classificação */
 
-        container.innerHTML =
-            data
-                .map(
-                    (
-                        participant,
-                        index
-                    ) => {
+        container.innerHTML = participants
+            .map((participant, index) => {
 
+                const position = index + 1;
 
-                        const position =
-                            index + 1;
+                const medals = [
+                    "🥇",
+                    "🥈",
+                    "🥉"
+                ];
 
+                const medal =
+                    medals[index] || position;
 
-                        let medal =
-                            position;
+                const kilometers =
+                    normalizeKilometers(
+                        participant.km_percorrido
+                    );
 
+                const modality = String(
+                    participant.modalidade || ""
+                )
+                    .trim()
+                    .toLowerCase();
 
-                        if (
-                            position === 1
-                        ) {
+                const validModality =
+                    Object.prototype.hasOwnProperty.call(
+                        CHALLENGE.goals,
+                        modality
+                    );
 
-                            medal = "🥇";
+                const modalityLabel =
+                    validModality
+                        ? `${CHALLENGE.goals[modality]} KM`
+                        : "Não informada";
 
-                        }
+                return `
 
+                    <article class="ranking-card">
 
-                        if (
-                            position === 2
-                        ) {
+                        <span class="ranking-position">
+                            ${medal}
+                        </span>
 
-                            medal = "🥈";
+                        <div class="ranking-person">
 
-                        }
+                            <strong>
+                                ${escapeHTML(
+                                    participant.nome
+                                )}
+                            </strong>
 
+                            <small>
+                                ${escapeHTML(
+                                    participant.equipe ||
+                                    "Sem equipe"
+                                )}
+                            </small>
 
-                        if (
-                            position === 3
-                        ) {
-
-                            medal = "🥉";
-
-                        }
-
-
-                        const kilometers =
-                            normalizeKilometers(
-                                participant
-                                    .km_percorrido
-                            );
-
-
-                        return `
-
-                            <article
-                                class="ranking-card"
-                            >
+                            <div>
 
                                 <span
-                                    class="
-                                        ranking-position
-                                    "
+                                    class="ranking-modality"
+                                    data-category="${escapeHTML(modality)}"
                                 >
-
-                                    ${medal}
-
+                                    ${escapeHTML(modalityLabel)}
                                 </span>
 
+                            </div>
 
-                                <div
-                                    class="
-                                        ranking-person
-                                    "
-                                >
+                        </div>
 
-                                    <strong>
+                        <div class="ranking-km">
 
-                                        ${escapeHTML(
-                                            participant.nome
-                                        )}
+                            ${kilometers.toLocaleString(
+                                "pt-BR",
+                                {
+                                    minimumFractionDigits: 1,
+                                    maximumFractionDigits: 1
+                                }
+                            )}
 
-                                    </strong>
+                            <span>KM</span>
 
+                        </div>
 
-                                    <small>
+                    </article>
 
-                                        ${escapeHTML(
-                                            participant.equipe ||
-                                            "Sem equipe"
-                                        )}
+                `;
 
-                                    </small>
+            })
+            .join("");
 
-                                </div>
-
-
-                                <div
-                                    class="
-                                        ranking-km
-                                    "
-                                >
-
-                                    ${kilometers.toFixed(1)}
-
-                                    <span>
-                                        KM
-                                    </span>
-
-                                </div>
-
-                            </article>
-
-                        `;
-
-                    }
-                )
-                .join("");
-
+        console.log(
+            "Ranking carregado:",
+            category,
+            participants.length,
+            "participantes."
+        );
 
     } catch (error) {
+
+        if (requestId !== rankingRequestId) {
+            return;
+        }
 
         console.error(
             "Erro ao carregar ranking:",
             error
         );
 
-
         container.innerHTML = `
-
             <div class="empty-message">
-
-                Não foi possível carregar
-                o ranking.
-
+                Não foi possível carregar o ranking.
+                Tente novamente.
             </div>
-
         `;
+
+    } finally {
+
+        if (requestId === rankingRequestId) {
+
+            container.setAttribute(
+                "aria-busy",
+                "false"
+            );
+
+        }
 
     }
 
 }
+
+/* =====================================================
+   EVENTOS DOS FILTROS
+===================================================== */
+
+const rankingFilters =
+    document.getElementById("rankingFilters");
+
+rankingFilters?.addEventListener(
+    "click",
+    event => {
+
+        const button = event.target.closest(
+            ".ranking-filter"
+        );
+
+        if (!button) return;
+
+        const category =
+            button.dataset.category;
+
+        loadRanking(category);
+
+    }
+);
+
 
 
 /* =====================================================

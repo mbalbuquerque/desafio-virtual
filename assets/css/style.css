@@ -2187,3 +2187,194 @@ body.light-mode .form-group select {
     }
 
 }
+
+
+/* =====================================================
+   FILTROS DO RANKING POR MODALIDADE
+===================================================== */
+
+#ranking .section-heading {
+    margin-bottom: 28px;
+}
+
+.ranking-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+
+    margin-bottom: 24px;
+}
+
+.ranking-filter {
+    --filter-color: var(--orange);
+
+    min-width: 100px;
+    min-height: 44px;
+
+    padding: 12px 22px;
+
+    border: 1px solid var(--filter-color);
+    border-radius: 10px;
+
+    background: var(--navy-900);
+    color: var(--filter-color);
+
+    font-family: "Barlow Condensed", sans-serif;
+    font-size: 1rem;
+    font-weight: 800;
+
+    text-transform: uppercase;
+
+    transition: var(--transition);
+}
+
+/* CORES DAS MODALIDADES */
+
+.ranking-filter[data-category="100km"] {
+    --filter-color: var(--green);
+}
+
+.ranking-filter[data-category="200km"] {
+    --filter-color: var(--yellow);
+}
+
+.ranking-filter[data-category="300km"] {
+    --filter-color: var(--orange);
+}
+
+.ranking-filter[data-category="400km"] {
+    --filter-color: var(--red);
+}
+
+/* HOVER */
+
+.ranking-filter:hover {
+    transform: translateY(-2px);
+}
+
+/* FILTRO SELECIONADO */
+
+.ranking-filter.active {
+    background: var(--filter-color);
+    color: #020d18;
+
+    box-shadow:
+        0 5px 20px rgba(0, 0, 0, 0.15);
+}
+
+/* ACESSIBILIDADE */
+
+.ranking-filter:focus-visible {
+    outline: 2px solid var(--filter-color);
+    outline-offset: 4px;
+}
+
+/* INFORMAÇÕES DA CLASSIFICAÇÃO */
+
+.ranking-info {
+    margin-bottom: 16px;
+
+    color: var(--gray-500);
+
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+
+    text-transform: uppercase;
+}
+
+/* MODALIDADE DO ATLETA */
+
+.ranking-modality {
+    display: inline-block;
+
+    margin-top: 6px;
+    padding: 3px 8px;
+
+    border: 1px solid currentColor;
+    border-radius: 5px;
+
+    font-size: 0.65rem;
+    font-weight: 700;
+}
+
+.ranking-modality[data-category="100km"] {
+    color: var(--green);
+}
+
+.ranking-modality[data-category="200km"] {
+    color: var(--yellow);
+}
+
+.ranking-modality[data-category="300km"] {
+    color: var(--orange);
+}
+
+.ranking-modality[data-category="400km"] {
+    color: var(--red);
+}
+
+/* TEMA CLARO */
+
+body.light-mode .ranking-modality[data-category="100km"],
+body.light-mode .ranking-filter[data-category="100km"]:not(.active) {
+    color: #456500;
+}
+
+body.light-mode .ranking-modality[data-category="200km"],
+body.light-mode .ranking-filter[data-category="200km"]:not(.active) {
+    color: #806000;
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 600px) {
+
+    .ranking-filters {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+
+        gap: 6px;
+        margin-bottom: 20px;
+    }
+
+    .ranking-filter {
+        min-width: 0;
+        padding: 12px 4px;
+        font-size: 0.85rem;
+    }
+
+    .ranking-card {
+        grid-template-columns: 35px minmax(0, 1fr) auto;
+        gap: 10px;
+        padding: 15px 12px;
+    }
+
+    .ranking-position {
+        font-size: 1.4rem;
+    }
+
+    .ranking-person {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .ranking-person strong {
+        font-size: 0.85rem;
+    }
+
+    .ranking-person small {
+        font-size: 0.72rem;
+    }
+
+    .ranking-km {
+        font-size: 1.4rem;
+        white-space: nowrap;
+    }
+
+    .ranking-info {
+        font-size: 0.68rem;
+    }
+
+}
