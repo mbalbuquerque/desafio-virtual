@@ -465,13 +465,6 @@
    ACTIVITIES
 ===================================================== */
 
-.strava-badge {
-    color: #fc5200;
-    font-size: .8rem;
-    font-weight: 900;
-}
-
-
 .activities-list {
     display: grid;
     gap: 10px;
@@ -814,10 +807,10 @@
 }
 
 /* =====================================================
-   STRAVA - CONEXÃO
+   REGISTRO DE ATIVIDADE
 ===================================================== */
 
-.strava-connect-button {
+.register-activity-button {
 
     display: inline-flex;
     align-items: center;
@@ -846,7 +839,7 @@
 }
 
 
-.strava-connect-button:hover {
+.register-activity-button:hover {
 
     background: rgba(255, 255, 255, 0.10);
 
@@ -857,7 +850,7 @@
 }
 
 
-.strava-connect-button:disabled {
+.register-activity-button:disabled {
 
     cursor: wait;
     opacity: 0.7;
@@ -865,7 +858,7 @@
 }
 
 
-.strava-dot {
+.activity-dot {
 
     width: 9px;
     height: 9px;
@@ -878,22 +871,6 @@
 
 }
 
-
-/* Quando a conta estiver realmente conectada */
-
-.strava-connect-button.connected {
-
-    cursor: default;
-
-}
-
-
-.strava-connect-button.connected
-.strava-dot {
-
-    background: #2bb560;
-
-}
 
 /* =====================================================
    MODAL REGISTRAR ATIVIDADE

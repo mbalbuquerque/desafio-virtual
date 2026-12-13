@@ -1002,38 +1002,7 @@ function renderProgress(
             </div>
 
 
-            <div
-                class="strava-preview"
-            >
-
-                <div>
-
-                    <strong>
-                        STRAVA
-                    </strong>
-
-                    <p>
-
-                        Em breve você poderá
-                        sincronizar suas corridas
-                        automaticamente.
-
-                    </p>
-
-                </div>
-
-
-                <button
-                    type="button"
-                    class="strava-button"
-                    disabled
-                >
-
-                    Conectar Strava
-
-                </button>
-
-            </div>
+ 
 
         </article>
 

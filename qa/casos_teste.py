@@ -181,7 +181,7 @@ def executar_testes(simular_bug=False):
 
     obtido = validar_atividade(
         5,
-        "strava_treino.jpg"
+       "comprovante_treino.jpg"
     )
 
     esperado = True

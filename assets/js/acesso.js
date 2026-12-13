@@ -180,7 +180,7 @@ function clearParticipantStorage() {
    - user_id
    - tokens
    - secrets
-   - credenciais Strava
+  
 ===================================================== */
 
 /* =====================================================
