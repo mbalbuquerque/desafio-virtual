@@ -195,8 +195,6 @@ REVOKE ALL ON FUNCTION
 public.minhas_inscricoes()
 FROM PUBLIC, anon, authenticated;
 
-GRANT EXECUTE ON FUNCTION
-public.minhas_inscricoes()
-TO authenticated;
+
 
 COMMIT;

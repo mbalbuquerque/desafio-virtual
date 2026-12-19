@@ -2363,18 +2363,22 @@ async function recuperarIdInscricao(participant) {
         }
 
         // Busca a inscrição vinculada ao usuário autenticado
-        const { data, error } = await db
-            .from("inscricoes")
-            .select("id")
-            .eq("user_id", user.id)
-            .maybeSingle();
+       const { data: inscricoes, error } = await db.rpc(
+    "minhas_inscricoes"
+);
+
+const data = Array.isArray(inscricoes)
+    ? inscricoes.find(
+        item => item.codigo === "2026-T4"
+    )
+    : null;
 
         if (error) {
             console.error("Erro ao consultar inscrição:", error);
             return participant;
         }
 
-        if (!data?.id) {
+       if (!data?.inscricao_id) {
             console.warn(
                 "Nenhuma inscrição vinculada ao usuário autenticado."
             );
@@ -2382,9 +2386,9 @@ async function recuperarIdInscricao(participant) {
         }
 
         const atualizado = {
-            ...participant,
-            id: data.id
-        };
+    ...participant,
+    id: data.inscricao_id
+};
 
         sessionStorage.setItem(
             PARTICIPANT_STORAGE_KEY,

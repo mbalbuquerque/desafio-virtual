@@ -12,6 +12,9 @@
 
 let athletes = [];
 let filteredAthletes = [];
+let seasons = [];
+let selectedSeasonId = null;
+let loadingAthletes = false;
 
 
 /* =========================================================
@@ -666,6 +669,86 @@ const kilometers =
     };
 }
 
+/* =========================================================
+   11.1. CARREGAR TEMPORADAS
+========================================================= */
+
+async function loadSeasons() {
+
+    const { data: isAdmin, error: adminError } =
+        await db.rpc("eh_admin");
+
+    if (adminError || isAdmin !== true) {
+
+        throw new Error(
+            "Acesso administrativo não autorizado."
+        );
+
+    }
+
+    const { data, error } = await db
+        .from("temporadas")
+        .select("id,codigo,nome,status")
+        .order("ano", { ascending: false })
+        .order("trimestre", { ascending: false });
+
+    if (error) {
+        throw error;
+    }
+
+    seasons = data || [];
+
+    const select =
+        document.getElementById("seasonFilter");
+
+    if (!select) {
+
+        throw new Error(
+            "Seletor de temporadas não encontrado."
+        );
+
+    }
+
+    select.replaceChildren();
+
+    if (!seasons.length) {
+
+        select.disabled = true;
+
+        throw new Error(
+            "Nenhuma temporada cadastrada."
+        );
+
+    }
+
+    seasons.forEach(season => {
+
+        const option =
+            document.createElement("option");
+
+        option.value = String(season.id);
+
+        option.textContent =
+            `${season.codigo} - ${season.nome}`;
+
+        select.appendChild(option);
+
+    });
+
+    const defaultSeason =
+        seasons.find(
+            season => season.status === "EM_ANDAMENTO"
+        ) || seasons[0];
+
+    selectedSeasonId =
+        String(defaultSeason.id);
+
+    select.value = selectedSeasonId;
+
+    select.disabled = false;
+
+}
+
 
 /* =========================================================
    12. CARREGAR DADOS
@@ -673,9 +756,29 @@ const kilometers =
 
 async function loadAthletes() {
 
-    if (!athletesTableBody) {
-        return;
-    }
+    if (
+    !athletesTableBody ||
+    !selectedSeasonId ||
+    loadingAthletes
+) {
+    return;
+}
+
+loadingAthletes = true;
+
+const seasonSelect =
+    document.getElementById("seasonFilter");
+
+if (seasonSelect) {
+    seasonSelect.disabled = true;
+}
+
+closeAthleteModal();
+
+athletes = [];
+filteredAthletes = [];
+
+updateStatistics();
 
 
     athletesTableBody.innerHTML = `
@@ -725,12 +828,13 @@ async function loadAthletes() {
         } = await db
             .from("inscricoes")
             .select("*")
+            .eq("temporada_id", selectedSeasonId)
             .order(
-                "id",
-                {
-                    ascending: false
-                }
-            );
+            "id",
+    {
+        ascending: false
+    }
+);
 
 
         if (registrationsError) {
@@ -747,7 +851,11 @@ async function loadAthletes() {
             error: activitiesError
         } = await db
             .from("atividades")
-            .select("*");
+.select("*,inscricoes!inner(temporada_id)")
+.eq(
+    "inscricoes.temporada_id",
+    selectedSeasonId
+);
 
 
         if (activitiesError) {
@@ -780,9 +888,9 @@ async function loadAthletes() {
 
 
         console.log(
-            "Atletas carregados:",
-            athletes
-        );
+    "Quantidade de atletas carregados:",
+    athletes.length
+);
 
 
     } catch (error) {
@@ -817,6 +925,12 @@ async function loadAthletes() {
         }
 
     }
+
+    loadingAthletes = false;
+
+if (seasonSelect) {
+    seasonSelect.disabled = false;
+}
 
 }
 
@@ -1563,7 +1677,51 @@ document.addEventListener(
     "DOMContentLoaded",
     async () => {
 
-        await loadAthletes();
+        try {
+
+            await loadSeasons();
+
+            const seasonSelect =
+                document.getElementById(
+                    "seasonFilter"
+                );
+
+            seasonSelect.addEventListener(
+                "change",
+                async () => {
+
+                    selectedSeasonId =
+                        seasonSelect.value;
+
+                    await loadAthletes();
+
+                }
+            );
+
+            await loadAthletes();
+
+        } catch (error) {
+
+            console.error(
+                "Erro ao inicializar painel:",
+                error.message
+            );
+
+            if (athletesTableBody) {
+
+                athletesTableBody.innerHTML = `
+                    <tr>
+                        <td colspan="7"
+                            class="athletes-empty">
+                            Não foi possível inicializar
+                            o painel administrativo.
+                        </td>
+                    </tr>
+                `;
+
+            }
+
+        }
 
     }
 );

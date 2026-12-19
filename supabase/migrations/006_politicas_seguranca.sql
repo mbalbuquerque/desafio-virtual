@@ -144,12 +144,20 @@ WITH CHECK (
 
     AND km_percorrido = 0
 
-    AND length(trim(nome)) >= 2
+    AND length(trim(nome)) BETWEEN 2 AND 150
 
-    AND length(trim(email)) >= 5
+    AND length(trim(email)) BETWEEN 5 AND 254
+
+    AND email = lower(trim(email))
+
+    AND lower(trim(modalidade)) IN (
+        '100km',
+        '200km',
+        '300km',
+        '400km'
+    )
 
 );
-
 
 -- =====================================================
 -- 6. ATLETA CONSULTA SOMENTE SUAS INSCRICOES
@@ -222,6 +230,31 @@ FROM PUBLIC, anon, authenticated;
 
 REVOKE ALL ON FUNCTION public.rls_auto_enable()
 FROM PUBLIC, anon, authenticated;
+
+
+-- =====================================================
+-- 12. LIBERAR CONSULTA INDIVIDUAL AUTENTICADA
+-- =====================================================
+
+GRANT EXECUTE ON FUNCTION
+public.minhas_inscricoes()
+TO authenticated;
+
+
+-- =====================================================
+-- 13. ADMINISTRADOR CONSULTA TEMPORADAS
+-- =====================================================
+
+GRANT SELECT ON TABLE public.temporadas
+TO authenticated;
+
+CREATE POLICY admin_consultar_temporadas
+ON public.temporadas
+FOR SELECT
+TO authenticated
+USING (
+    (SELECT public.eh_admin())
+);
 
 
 COMMIT;

@@ -533,8 +533,7 @@ async function handleRegistration(
         modalidade:
             modality,
 
-        km_percorrido:
-            0
+        
 
     };
 
@@ -775,22 +774,14 @@ async function searchProgress() {
     try {
 
         const {
-            data,
-            error
-        } = await db
-
-            .from("inscricoes")
-
-            .select(
-                "id,nome,email,equipe,modalidade,km_percorrido"
-            )
-
-            .eq(
-                "email",
-                email
-            )
-
-            .maybeSingle();
+    data,
+    error
+} = await db.rpc(
+    "buscar_participante_por_email",
+    {
+        p_email: email
+    }
+).maybeSingle();
 
 
         if (error) {
