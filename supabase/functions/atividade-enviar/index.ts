@@ -345,6 +345,46 @@ if (
 
 }
 
+/* =================================================
+   LOCALIZAR PARTICIPANTE
+================================================= */
+
+const {
+  data: participante,
+  error: participanteError,
+} = await supabase
+  .from("inscricoes")
+  .select("id")
+  .eq("email", email)
+  .maybeSingle();
+
+if (participanteError) {
+
+  console.error(
+    "Erro ao consultar inscrição:",
+    participanteError
+  );
+
+  return jsonResponse(
+    {
+      success: false,
+      error: "Não foi possível consultar a inscrição.",
+    },
+    500
+  );
+}
+
+if (!participante) {
+
+  return jsonResponse(
+    {
+      success: false,
+      error: "Participante não encontrado.",
+    },
+    404
+  );
+}
+
 
     /* =================================================
        DEFINIR EXTENSÃO
