@@ -1,3 +1,6 @@
 # Python
 __pycache__/
 *.pyc
+/qa_backend_2027.txt
+/qa_backend_detalhado.txt
+/qa_regras_esportivas.txt
