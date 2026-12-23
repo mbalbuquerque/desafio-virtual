@@ -1,0 +1,13 @@
+const test=require('node:test'),a=require('node:assert/strict'),m=require('../assets/js/kenia-tools-2027.js');
+test('pace 5 km em 30 min',()=>a.equal(m.pace(5,1800),360));
+test('velocidade',()=>a.equal(m.speed(5,1800),10));
+test('tempo de prova',()=>a.equal(m.race(10,360),3600));
+test('distância zero bloqueada',()=>a.throws(()=>m.pace(0,1800)));
+test('tempo inválido bloqueado',()=>a.throws(()=>m.speed(5,NaN)));
+test('meta semanal',()=>a.equal(m.weekly(100,30,49),10));
+test('meta concluída',()=>a.equal(m.weekly(100,120,10),0));
+test('período encerrado',()=>a.equal(m.weekly(100,0,0),null));
+test('dias negativos bloqueados',()=>a.throws(()=>m.weekly(100,0,-1)));
+test('hidratação 70 kg',()=>a.deepEqual(m.hydration(70),{min:2100,max:2450}));
+test('peso inválido',()=>{for(const v of [0,NaN,Infinity,251,'70'])a.throws(()=>m.hydration(v));});
+test('arredondamento tempo',()=>a.equal(m.duration(3599.9),'1:00:00'));

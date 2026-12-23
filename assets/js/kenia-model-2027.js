@@ -1,0 +1,10 @@
+(function(root){'use strict';
+function eligible(entry){return !!entry && entry.status==='CONFIRMADO'}
+function plan(entry,p){if(!eligible(entry))throw Error('Pagamento não confirmado.');if(p.consent!==true)throw Error('Consentimento necessário.');if(p.review!==false)throw Error('Avaliação profissional necessária.');if(!['INICIANTE','INTERMEDIARIO','AVANCADO'].includes(p.level)||!Number.isInteger(p.days)||p.days<2||p.days>4||!Number.isInteger(p.minutes)||p.minutes<15||p.minutes>60||typeof p.strength!=='boolean')throw Error('Perfil inválido.');
+return Array.from({length:7},(_,i)=>({date:`2027-01-${10+i}`,kind:i%2===0&&i/2<Math.min(p.days,4)?'CORRIDA':p.strength&&i===1?'FORTALECIMENTO':'DESCANSO',title:i%2===0&&i/2<Math.min(p.days,4)?'Sessão leve a revisar':p.strength&&i===1?'Fortalecimento a revisar':'Recuperação',minutes:i%2===0&&i/2<Math.min(p.days,4)?Math.min(p.minutes,p.level==='INICIANTE'?20:30):p.strength&&i===1?15:0,done:false}));}
+function complete(rows,index){if(!rows[index]||rows[index].kind==='DESCANSO')throw Error('Sessão inválida.');return rows.map((r,i)=>i===index?{...r,done:true}:r)}
+function period(start,monthly=false){const d=new Date(start+'T12:00:00Z');if(!Number.isFinite(+d))throw Error('Data inválida');if(monthly)d.setUTCDate(1);const count=monthly?new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate():7;return Array.from({length:count},(_,i)=>{const x=new Date(d);x.setUTCDate(x.getUTCDate()+i);return x.toISOString().slice(0,10)})}
+function progress(rows){const active=rows.filter(r=>r.kind!=='DESCANSO');return {total:active.length,done:active.filter(r=>r.done).length}}
+function monthCells(start){const dates=period(start,true);const offset=new Date(dates[0]+"T12:00:00Z").getUTCDay();const cells=[...Array(offset).fill(null),...dates];while(cells.length%7)cells.push(null);return cells}
+const api={monthCells,eligible,plan,complete,period,progress};if(typeof module!=='undefined')module.exports=api;else root.CPVKenia=api;
+})(globalThis);

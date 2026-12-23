@@ -1,0 +1,17 @@
+.kenia-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}.kenia-grid .record{border:1px solid var(--border);border-radius:12px;padding:16px}.core-main>section{margin-bottom:18px}.core-main details{padding:12px 0;border-bottom:1px solid var(--border)}.core-main summary{cursor:pointer;font-weight:700}.core-main [hidden]{display:none!important}
+.kenia-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0}.kenia-toolbar strong{flex:1;text-align:center;font-size:.95rem}.kenia-grid{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:16px}.kenia-day{min-width:0;border:1px solid var(--border);border-left:4px solid #94a3b8;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}.kenia-day h3{font-size:1.15rem;line-height:1.25;margin:0;overflow-wrap:normal}.kenia-day p{font-size:.9rem;margin:0;color:var(--muted)}.kenia-day small{font-size:.8rem;color:var(--muted)}.kenia-day button{margin-top:auto;min-height:42px}.kenia-day.corrida{border-left-color:#ff8a24}.kenia-day.fortalecimento{border-left-color:#38bdf8}.kenia-day.completed{border-left-color:#a4d932}.kenia-day.empty{opacity:.75}.kenia-grid.monthly{grid-template-columns:repeat(7,minmax(0,1fr))}.kenia-grid.monthly .kenia-day{padding:9px}.kenia-grid.monthly h3{font-size:.95rem;overflow-wrap:anywhere}#session-detail{width:min(520px,92vw);background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:16px;padding:24px}#session-detail::backdrop{background:#0009}@media(max-width:1000px){.kenia-grid,.kenia-grid.monthly{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.kenia-grid,.kenia-grid.monthly{grid-template-columns:1fr}.kenia-toolbar strong{order:-1;flex-basis:100%}}
+
+/* Calendário mensal compacto, inclusive no celular */
+#calendar.monthly{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+#calendar.monthly .month-heading{text-align:center;font-size:clamp(.6rem,2vw,.8rem);color:var(--muted);font-weight:700}
+#calendar.monthly .kenia-day{position:relative;min-height:64px;padding:6px 2px;align-items:center;justify-content:center;gap:3px;border-left-width:1px;text-align:center}
+#calendar.monthly .kenia-day small{font-size:1rem;font-weight:700;color:var(--text)}
+#calendar.monthly .month-mark{font-size:1rem;line-height:1.2;color:var(--muted)}
+#calendar.monthly .corrida{background:#ff8a241a;border-color:#ff8a24}
+#calendar.monthly .fortalecimento{background:#38bdf81a;border-color:#38bdf8}
+#calendar.monthly .completed{background:#a4d93220;border-color:#a4d932}
+#calendar.monthly .completed .month-mark{color:#a4d932}
+#calendar.monthly .month-hit{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;font-size:0;background:transparent;border:0;min-height:0;cursor:pointer}
+#calendar.monthly .month-hit:focus-visible{outline:2px solid #38bdf8;outline-offset:2px}
+#calendar.monthly .month-legend{grid-column:1/-1;font-size:.8rem;color:var(--muted);margin:8px 0}
+@media(max-width:600px){#calendar.monthly{gap:3px}#calendar.monthly .kenia-day{min-height:44px}#calendar.monthly .kenia-day small{font-size:.85rem}}
