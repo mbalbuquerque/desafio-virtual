@@ -1,0 +1,10 @@
+const {test}=require('node:test');const assert=require('node:assert/strict');const {createDemoAuth}=require('../assets/js/auth-2027.js');const email='atleta@example.com';
+test('email inválido',async()=>assert.rejects(createDemoAuth().request('abc')));
+test('sem solicitação',async()=>assert.rejects(createDemoAuth().verify(email,'12345678')));
+test('código incorreto',async()=>{const a=createDemoAuth();await a.request(email);await assert.rejects(a.verify(email,'00000000'))});
+test('email diferente',async()=>{const a=createDemoAuth();await a.request(email);await assert.rejects(a.verify('outro@example.com','12345678'))});
+test('sucesso e uso único',async()=>{const a=createDemoAuth();await a.request(email);assert.equal((await a.verify(email,'12345678')).demo,true);await assert.rejects(a.verify(email,'12345678'))});
+test('reenvio',async()=>{let t=0;const a=createDemoAuth({now:()=>t});await a.request(email);await assert.rejects(a.request(email));t=60000;await a.request(email)});
+test('expiração',async()=>{let t=0;const a=createDemoAuth({now:()=>t});await a.request(email);t=600000;await assert.rejects(a.verify(email,'12345678'))});
+test('limite de tentativas',async()=>{const a=createDemoAuth();await a.request(email);for(let i=0;i<5;i++)await assert.rejects(a.verify(email,'00000000'));await assert.rejects(a.verify(email,'12345678'))});
+test('logout',async()=>{const a=createDemoAuth();await a.request(email);await a.verify(email,'12345678');await a.signOut();assert.equal(await a.getSession(),null)});
