@@ -1,0 +1,15 @@
+const {test}=require('node:test'),a=require('node:assert/strict'),g=require('../assets/js/gam-model-2027.js');
+const base=()=>({season:'2027-T1',entries:[{id:'1',name:'Demo',goal:100,status:'CONFIRMADO'}],activities:[{entry:'1',km:100,date:'2027-02-01',status:'APROVADA'}]});const hom=s=>g.homologate(s,null,true,()=> 'uuid');
+test('apenas aprovadas',()=>{const s=base();s.activities.push({entry:'1',km:50,status:'PENDENTE'});a.equal(g.results(s)[0].km,100)});
+test('sem pagamento',()=>{const s=base();s.entries[0].status='AGUARDANDO_PAGAMENTO';a.equal(g.achievements(s,'1').length,0)});
+test('cinco conquistas antes da homologação',()=>a.equal(g.achievements(base(),'1').filter(x=>x.ok).length,5));
+test('bronze exato',()=>{const s=base();s.activities[0].km=25;a.equal(g.achievements(s,'1').filter(x=>x.ok).length,2)});
+test('pódio por data',()=>{const s=base();s.entries.push({...s.entries[0],id:'2'});s.activities.push({...s.activities[0],entry:'2',date:'2027-01-20'});a.equal(g.podium(s)[0].id,'2')});
+test('empate bloqueado',()=>{const s=base();s.entries.push({...s.entries[0],id:'2'});s.activities.push({...s.activities[0],entry:'2'});a.throws(()=>hom(s),/Empate/)});
+test('pendências bloqueiam',()=>{const s=base();s.activities.push({status:'PENDENTE'});a.throws(()=>hom(s),/pendentes/)});
+test('encerramento obrigatório',()=>a.throws(()=>g.homologate(base(),null,false,()=>'')));
+test('certificado e pódio',()=>{const s=base(),h=hom(s);a.equal(g.verify(s,h,'DEMO-uuid').id,'1');a.equal(g.achievements(s,'1',h).filter(x=>x.ok).length,6)});
+test('código inválido',()=>{const s=base();a.equal(g.verify(s,hom(s),'x'),null)});
+test('entrega única',()=>{const s=base(),h=hom(s);g.deliver(s,h,'1','medal');a.throws(()=>g.deliver(s,h,'1','medal'))});
+test('alteração invalida homologação',()=>{const s=base(),h=hom(s);s.activities[0].km=99;a.equal(g.verify(s,h,'DEMO-uuid'),null)});
+test('homologação repetida bloqueada',()=>{const s=base();a.throws(()=>g.homologate(s,hom(s),true,()=>''))});

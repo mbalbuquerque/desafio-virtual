@@ -1,0 +1,4 @@
+# Pacote 05 — Gamificação v1.0 (demo)
+Instale na branch develop/temporada-2027, após backup de atleta-2027.html e admin-core-2027.html. Não altera SQL nem produção. Use Live Server na mesma origem e aba do Core: sessionStorage não é autenticação nem armazenamento oficial.
+Acesse a central pelo painel do atleta ou ADM. Crie inscrição fictícia, aprove pagamento e atividades no Core. Conclua a meta, abra Premiações, marque encerramento simulado e homologue. Empates por dia no pódio e atividades pendentes bloqueiam. Registre entregas e consulte certificado pelo atleta. Use imprimir/salvar PDF no navegador. Código local não é autenticidade pública; QR e exportação administrativa ficam para integração. Mudanças no Core invalidam o snapshot demonstrativo, exigindo nova homologação. Não use dados reais.
+Teste: node --test tests/gam-2027.test.cjs
